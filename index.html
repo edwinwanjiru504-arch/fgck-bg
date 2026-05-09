@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FGCK Bongo Youth Welfare</title><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><style>
+body { font-family: Arial; background:#f4f6f8; text-align:center; }
+header { background:#2c3e50; color:white; padding:20px; }
+.container { padding:20px; }
+.card { background:white; padding:20px; margin:auto; max-width:500px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1);} 
+input { padding:10px; margin:5px; width:80%; }
+button { padding:12px; margin:5px; border:none; border-radius:6px; cursor:pointer; }
+.pay { background:#27ae60; color:white; }
+.export { background:#2980b9; color:white; }
+table { width:100%; margin-top:20px; border-collapse: collapse; }
+th, td { border:1px solid #ddd; padding:8px; }
+th { background:#2c3e50; color:white; }
+</style></head><body>
+<header>
+<h1>FGCK Bongo Church</h1>
+<p>Youth Welfare Contributions System</p>
+</header><div class="container">
+<div class="card">
+<h3>Make Contribution</h3>
+<input type="text" id="name" placeholder="Member Name"><br>
+<input type="number" id="amount" placeholder="Amount (KES)"><br><button class="pay" onclick="payNow()">Contribute via M-Pesa</button>
+
+<h3>Records</h3>
+<button class="export" onclick="exportExcel()">Export to Excel</button>
+<button class="export" onclick="exportPDF()">Export to PDF</button><table id="table">
+<tr><th>Name</th><th>Amount</th><th>Date</th></tr>
+</table>
+</div>
+</div><script>
+let records = [];
+
+function payNow(){
+let name = document.getElementById('name').value;
+let amount = document.getElementById('amount').value;
+
+if(name=="" || amount==""){
+alert("Enter all details");
+return;
+}
+
+alert("Complete payment on M-Pesa to 0741718267 for KES " + amount);
+
+let date = new Date().toLocaleString();
+records.push({name, amount, date});
+updateTable();
+}
+
+function updateTable(){
+let table = document.getElementById('table');
+
+// clear rows except header
+while(table.rows.length > 1){
+ table.deleteRow(1);
+}
+
+records.forEach(r => {
+let row = table.insertRow();
+row.insertCell(0).innerHTML = r.name;
+row.insertCell(1).innerHTML = r.amount;
+row.insertCell(2).innerHTML = r.date;
+});
+}
+
+function exportExcel(){
+let ws = XLSX.utils.json_to_sheet(records);
+let wb = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb, ws, "Contributions");
+XLSX.writeFile(wb, "FGCK_Contributions.xlsx");
+}
+
+function exportPDF(){
+const { jsPDF } = window.jspdf;
+let doc = new jsPDF();
+
+doc.text("FGCK Bongo Youth Welfare Contributions", 10, 10);
+
+let y = 20;
+records.forEach(r => {
+doc.text(`${r.name} - KES ${r.amount} - ${r.date}`, 10, y);
+y += 10;
+});
+
+doc.save("FGCK_Contributions.pdf");
+}
+</script></body>
+</html>
